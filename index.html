@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProspectAI - MVP</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FAFAFA;
+        }
+        .card-shadow {
+            box-shadow: 0 2px 8px -2px rgba(0, 0, 0, 0.05), 0 4px 16px -4px rgba(0, 0, 0, 0.02);
+        }
+        .fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Loader animado */
+        .spinner {
+            border: 3px solid rgba(0,0,0,0.1);
+            border-left-color: #111827;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body class="text-gray-900 antialiased min-h-screen flex flex-col">
+
+    <!-- Header Global -->
+    <header class="w-full max-w-6xl mx-auto px-6 py-6 flex items-center justify-between">
+        <div class="flex items-center gap-2 cursor-pointer transition-transform hover:scale-105" onclick="showScreen('welcome')">
+            <div class="w-8 h-8 bg-gray-900 text-white rounded-lg flex items-center justify-center font-bold">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 256 256"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24ZM74.08,197.5a64,64,0,0,1,107.84,0,87.83,87.83,0,0,1-107.84,0ZM96,120a32,32,0,1,1,32,32A32,32,0,0,1,96,120Zm97.76,66.41a79.66,79.66,0,0,0-36.06-28.75,48,48,0,1,0-59.4,0,79.66,79.66,0,0,0-36.06,28.75,88,88,0,1,1,131.52,0Z"></path></svg>
+            </div>
+            <span class="font-semibold text-lg tracking-tight">ProspectAI</span>
+        </div>
+        <div class="flex items-center gap-4">
+            <span class="text-sm text-gray-500 hidden sm:block">Créditos: 450</span>
+            <div class="w-8 h-8 rounded-full bg-gray-200 border border-gray-300 flex items-center justify-center overflow-hidden">
+                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Felix" alt="Avatar" class="w-full h-full">
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 w-full max-w-6xl mx-auto px-6 py-8 flex flex-col relative">
+
+        <!-- ============================================== -->
+        <!-- TELA 1: WELCOME (ONBOARDING)                   -->
+        <!-- ============================================== -->
+        <div id="welcome-screen" class="w-full max-w-3xl mx-auto flex flex-col items-center text-center mt-12 fade-in">
+            <div class="mb-8 w-48 h-48 bg-white rounded-3xl card-shadow border border-gray-100 flex items-center justify-center p-6">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1" stroke="currentColor" class="w-full h-full text-blue-500">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.042 21.672 13.684 16.6m0 0-2.51 2.225.569-9.47 5.227 7.917-3.286-.672ZM12 2.25V4.5m5.834.166-1.591 1.591M20.25 10.5H18M7.757 14.743l-1.59 1.59M6 10.5H3.75m4.007-4.243-1.59-1.59" />
+                </svg>
+            </div>
+            <h1 class="text-3xl sm:text-4xl font-bold tracking-tight mb-4 text-gray-900">
+                Encontre empresas e contatos ideais em minutos.
+            </h1>
+            <p class="text-gray-500 text-lg mb-10 max-w-xl">
+                O ProspectAI automatiza sua geração de leads. Defina seu perfil de cliente ideal e deixe a IA encontrar as melhores oportunidades.
+            </p>
+            <div class="flex flex-col sm:flex-row items-center gap-4">
+                <button onclick="showScreen('form')" class="px-6 py-3 bg-gray-900 hover:bg-gray-800 text-white font-medium rounded-xl transition-all shadow-sm flex items-center gap-2">
+                    ✦ Nova prospecção
+                </button>
+                <button class="px-6 py-3 bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 font-medium rounded-xl transition-all">
+                    Ver campanhas salvas
+                </button>
+            </div>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- TELA 2: FORMULÁRIO DE BUSCA                    -->
+        <!-- ============================================== -->
+        <div id="form-screen" class="w-full max-w-2xl mx-auto hidden fade-in pb-12">
+            <div class="mb-8">
+                <h2 class="text-2xl font-bold text-gray-900">Novo Perfil de Cliente Ideal (ICP)</h2>
+                <p class="text-gray-500 mt-1">Configure os parâmetros da sua busca.</p>
+            </div>
+
+            <form class="space-y-6" onsubmit="event.preventDefault(); startSearch();">
+                <!-- Card 1 -->
+                <div class="bg-white p-6 rounded-2xl border border-gray-100 card-shadow">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <div class="col-span-full">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Produto/Serviço Oferecido</label>
+                            <input type="text" id="produto" value="Sistema ERP Cloud" class="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:ring-2 focus:ring-gray-900 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Segmento</label>
+                            <select class="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:ring-2 focus:ring-gray-900 outline-none bg-white">
+                                <option>Tecnologia</option>
+                                <option selected>Varejo</option>
+                                <option>Indústria</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Tamanho da Empresa</label>
+                            <select class="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:ring-2 focus:ring-gray-900 outline-none bg-white">
+                                <option>1-50</option>
+                                <option selected>51-200</option>
+                                <option>200+</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="bg-white p-6 rounded-2xl border border-gray-100 card-shadow">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Cargo Desejado (Decisor)</label>
+                            <input type="text" value="Diretor de Vendas, CEO" class="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:ring-2 focus:ring-gray-900 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Quantidade de Leads</label>
+                            <input type="number" value="10" class="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:ring-2 focus:ring-gray-900 outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ação -->
+                <button type="submit" id="btn-buscar" class="w-full py-4 bg-gray-900 hover:bg-gray-800 text-white text-lg font-semibold rounded-xl transition-all shadow-md flex items-center justify-center gap-2">
+                    <span>Buscar Potenciais Clientes</span>
+                </button>
+            </form>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- TELA 3: RESULTADOS E GUIA                      -->
+        <!-- ============================================== -->
+        <div id="results-screen" class="w-full hidden fade-in">
+            
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
+                <div>
+                    <h2 class="text-2xl font-bold text-gray-900">Resultados da Prospecção</h2>
+                    <p class="text-gray-500 mt-1">10 leads altamente qualificados encontrados para <strong class="text-gray-800 font-medium">Sistema ERP Cloud</strong>.</p>
+                </div>
+                <div class="flex gap-3">
+                    <button class="px-4 py-2 bg-white border border-gray-200 text-gray-700 font-medium rounded-lg hover:bg-gray-50 transition-all text-sm">
+                        Exportar CSV
+                    </button>
+                    <button class="px-4 py-2 bg-gray-900 text-white font-medium rounded-lg hover:bg-gray-800 transition-all text-sm">
+                        Iniciar Campanha
+                    </button>
+                </div>
+            </div>
+
+            <!-- Grid Dividido -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                
+                <!-- COLUNA 1: Lista de Leads (Ocupa 2/3) -->
+                <div class="lg:col-span-2 bg-white rounded-2xl border border-gray-100 card-shadow overflow-hidden">
+                    <div class="px-6 py-4 border-b border-gray-100 bg-gray-50 flex justify-between items-center">
+                        <span class="text-sm font-semibold text-gray-700">Contatos (10)</span>
+                        <span class="text-xs text-gray-500">Ordenado por Score de Match</span>
+                    </div>
+                    
+                    <ul class="divide-y divide-gray-100">
+                        <!-- Lead 1 -->
+                        <li class="p-6 hover:bg-gray-50 transition-colors flex items-center justify-between">
+                            <div class="flex items-center gap-4">
+                                <img src="https://api.dicebear.com/7.x/notionists/svg?seed=Carlos" class="w-10 h-10 rounded-full bg-gray-100 border border-gray-200">
+                                <div>
+                                    <h4 class="font-semibold text-gray-900">Carlos Mendes</h4>
+                                    <p class="text-xs text-gray-500">Diretor de Vendas na <span class="font-medium text-gray-700">VarejoTech Sul</span></p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-6">
+                                <div class="text-right hidden sm:block">
+                                    <p class="text-xs text-gray-500 mb-1">Match Score</p>
+                                    <span class="px-2 py-1 bg-green-100 text-green-700 text-xs font-bold rounded-md">98%</span>
+                                </div>
+                                <button class="text-gray-400 hover:text-gray-900">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
+                                </button>
+                            </div>
+                        </li>
+                        <!-- Lead 2 -->
+                        <li class="p-6 hover:bg-gray-50 transition-colors flex items-center justify-between">
+                            <div class="flex items-center gap-4">
+                                <img src="https://api.dicebear.com/7.x/notionists/svg?seed=Ana" class="w-10 h-10 rounded-full bg-gray-100 border border-gray-200">
+                                <div>
+                                    <h4 class="font-semibold text-gray-900">Ana Flávia Castro</h4>
+                                    <p class="text-xs text-gray-500">CEO na <span class="font-medium text-gray-700">MegaStore SA</span></p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-6">
+                                <div class="text-right hidden sm:block">
+                                    <p class="text-xs text-gray-500 mb-1">Match Score</p>
+                                    <span class="px-2 py-1 bg-green-100 text-green-700 text-xs font-bold rounded-md">95%</span>
+                                </div>
+                                <button class="text-gray-400 hover:text-gray-900">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
+                                </button>
+                            </div>
+                        </li>
+                        <!-- Lead 3 -->
+                        <li class="p-6 hover:bg-gray-50 transition-colors flex items-center justify-between">
+                            <div class="flex items-center gap-4">
+                                <img src="https://api.dicebear.com/7.x/notionists/svg?seed=Roberto" class="w-10 h-10 rounded-full bg-gray-100 border border-gray-200">
+                                <div>
+                                    <h4 class="font-semibold text-gray-900">Roberto Almeida</h4>
+                                    <p class="text-xs text-gray-500">Head of Growth na <span class="font-medium text-gray-700">Comércio Express</span></p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-6">
+                                <div class="text-right hidden sm:block">
+                                    <p class="text-xs text-gray-500 mb-1">Match Score</p>
+                                    <span class="px-2 py-1 bg-yellow-100 text-yellow-700 text-xs font-bold rounded-md">88%</span>
+                                </div>
+                                <button class="text-gray-400 hover:text-gray-900">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
+                                </button>
+                            </div>
+                        </li>
+                    </ul>
+                    <div class="p-4 text-center border-t border-gray-100">
+                        <button class="text-sm font-medium text-gray-500 hover:text-gray-900">Ver todos os 10 leads ↓</button>
+                    </div>
+                </div>
+
+                <!-- COLUNA 2: Guia de Prospecção (Ocupa 1/3) -->
+                <div class="bg-white rounded-2xl border border-gray-100 card-shadow p-6 self-start sticky top-6">
+                    <h3 class="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
+                        💡 Guia de Abordagem
+                    </h3>
+                    
+                    <div class="space-y-4">
+                        <div class="p-4 bg-[#FAFAFA] rounded-xl border border-gray-100">
+                            <p class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Passo 1: Aquecimento</p>
+                            <p class="text-sm text-gray-700">Visite o perfil do LinkedIn dos leads gerados. Curta uma publicação recente ou envie um pedido de conexão sem vender nada inicialmente.</p>
+                        </div>
+
+                        <div class="p-4 bg-blue-50 border border-blue-100 rounded-xl">
+                            <p class="text-xs font-bold text-blue-500 uppercase tracking-wider mb-2">Passo 2: Script Sugerido (Cold Email)</p>
+                            <p class="text-sm text-gray-800 italic font-serif">
+                                "Olá [Nome], vi que você lidera vendas na [Empresa]. Muitas empresas de varejo perdem 20% do tempo integrando planilhas.<br><br>
+                                Nosso Sistema ERP Cloud automatiza isso. Faz sentido uma rápida conversa de 10 min na próxima terça?"
+                            </p>
+                        </div>
+
+                        <div class="p-4 bg-[#FAFAFA] rounded-xl border border-gray-100">
+                            <p class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Passo 3: Follow-up</p>
+                            <p class="text-sm text-gray-700">Agende na plataforma o envio de um e-mail de lembrete caso não haja resposta após 3 dias (D+3).</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Script Controlador das Telas -->
+    <script>
+        function showScreen(screenId) {
+            document.getElementById('welcome-screen').classList.add('hidden');
+            document.getElementById('form-screen').classList.add('hidden');
+            document.getElementById('results-screen').classList.add('hidden');
+
+            const screen = document.getElementById(screenId + '-screen');
+            screen.classList.remove('hidden');
+            // Remove e adiciona classe para reiniciar animação
+            screen.classList.remove('fade-in');
+            void screen.offsetWidth; // trigger reflow
+            screen.classList.add('fade-in');
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Simula o processo de busca
+        function startSearch() {
+            const btn = document.getElementById('btn-buscar');
+            const originalText = btn.innerHTML;
+            
+            // Estado de Loading
+            btn.innerHTML = '<div class="spinner border-white border-l-transparent"></div> <span class="ml-2">Minerando dados...</span>';
+            btn.classList.add('opacity-80', 'cursor-not-allowed');
+            
+            // Simula delay de rede/processamento de IA
+            setTimeout(() => {
+                btn.innerHTML = originalText;
+                btn.classList.remove('opacity-80', 'cursor-not-allowed');
+                showScreen('results');
+            }, 1800);
+        }
+    </script>
+</body>
+</html>
